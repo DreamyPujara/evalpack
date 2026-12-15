@@ -23,15 +23,15 @@ python tool.py examples/tiny_eval.jsonl --seed 7 --out manifest.json
 - Requires each non-empty JSONL line to be a JSON object.
 - Requires unique non-empty `id` values.
 - Requires non-empty `label` values.
-- Emits source SHA-256, record count, label counts, seed, ratios, split counts, and split ID lists.
+- Emits source SHA-256, byte count, line counts, record count, label counts, seed, ratios, split counts, and split ID lists.
 
 ## Metrics
 
-The manifest gives reviewable metrics: `record_count`, `label_counts`, and `split_counts`. A non-zero exit code means validation failed.
+The manifest gives reviewable metrics: `record_count`, `label_counts`, `split_counts`, and `provenance` line/byte counts. A non-zero exit code means validation failed.
 
 ## Tradeoffs and non-goals
 
-This first version only writes a manifest, not split JSONL files. Splits are ID-based and deterministic, but not stratified by label. It does not download data, inspect private systems, or validate task-specific schema beyond `id` and `label`.
+This first version only writes a manifest, not split JSONL files. Splits are ID-based and deterministic, but not stratified by label. Provenance is file-level and does not track per-record history. It does not download data, inspect private systems, or validate task-specific schema beyond `id` and `label`.
 
 ## AI assistance and limitations
 

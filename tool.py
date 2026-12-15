@@ -18,10 +18,16 @@ def read_jsonl(path):
     labels = Counter()
     seen = set()
     h = hashlib.sha256()
+    byte_count = 0
+    total_lines = 0
+    blank_lines = 0
     with open(path, "rb") as raw:
         for lineno, line in enumerate(raw, 1):
+            total_lines = lineno
+            byte_count += len(line)
             h.update(line)
             if not line.strip():
+                blank_lines += 1
                 continue
             try:
                 row = json.loads(line)
@@ -41,7 +47,14 @@ def read_jsonl(path):
             labels[str(row["label"])] += 1
     if not ids:
         fail("input contains no records")
-    return ids, labels, h.hexdigest()
+    provenance = {
+        "format": "jsonl",
+        "content_bytes": byte_count,
+        "total_lines": total_lines,
+        "blank_lines": blank_lines,
+        "nonempty_lines": total_lines - blank_lines,
+    }
+    return ids, labels, h.hexdigest(), provenance
 
 
 def split_ids(ids, train, valid, seed):
@@ -64,7 +77,7 @@ def split_ids(ids, train, valid, seed):
 
 
 def build_manifest(path, seed, train, valid):
-    ids, labels, digest = read_jsonl(path)
+    ids, labels, digest, provenance = read_jsonl(path)
     splits = split_ids(ids, train, valid, seed)
     overlap = set(splits["train"]) & set(splits["validation"]) | set(splits["train"]) & set(splits["test"]) | set(splits["validation"]) & set(splits["test"])
     if overlap:
@@ -72,6 +85,7 @@ def build_manifest(path, seed, train, valid):
     return {
         "source": str(Path(path)),
         "source_sha256": digest,
+        "provenance": provenance,
         "record_count": len(ids),
         "label_counts": dict(sorted(labels.items())),
         "seed": seed,
