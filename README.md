@@ -12,10 +12,10 @@ You have one JSONL file with records like `{"id":"q1","label":"yes"}`. You want 
 python tool.py examples/tiny_eval.jsonl --seed 7 --train 0.5 --validation 0.25
 ```
 
-Write to a file instead:
+Write deterministic JSON and Markdown reports instead:
 
 ```bash
-python tool.py examples/tiny_eval.jsonl --seed 7 --out manifest.json
+python tool.py examples/tiny_eval.jsonl --seed 7 --out manifest.json --markdown-out report.md
 ```
 
 ## What it checks and emits
@@ -24,6 +24,7 @@ python tool.py examples/tiny_eval.jsonl --seed 7 --out manifest.json
 - Requires unique non-empty `id` values.
 - Requires non-empty `label` values.
 - Emits source SHA-256, byte count, line counts, record count, label counts, seed, ratios, split counts, and split ID lists.
+- Optionally writes a Markdown report with the same deterministic metrics for review.
 
 ## Metrics
 
@@ -31,7 +32,7 @@ The manifest gives reviewable metrics: `record_count`, `label_counts`, `split_co
 
 ## Tradeoffs and non-goals
 
-This first version only writes a manifest, not split JSONL files. Splits are ID-based and deterministic, but not stratified by label. Provenance is file-level and does not track per-record history. It does not download data, inspect private systems, or validate task-specific schema beyond `id` and `label`.
+This first version only writes reports, not split JSONL files. Splits are ID-based and deterministic, but not stratified by label. Provenance is file-level and does not track per-record history. It does not download data, inspect private systems, or validate task-specific schema beyond `id` and `label`.
 
 ## AI assistance and limitations
 

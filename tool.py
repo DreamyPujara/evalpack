@@ -95,6 +95,33 @@ def build_manifest(path, seed, train, valid):
     }
 
 
+def markdown_report(manifest):
+    lines = [
+        "# evalpack split report",
+        "",
+        f"Source: `{manifest['source']}`",
+        f"SHA-256: `{manifest['source_sha256']}`",
+        f"Records: {manifest['record_count']}",
+        f"Seed: {manifest['seed']}",
+        "",
+        "## Provenance",
+        "",
+        "| metric | value |",
+        "| --- | ---: |",
+    ]
+    for key in ("content_bytes", "total_lines", "blank_lines", "nonempty_lines"):
+        lines.append(f"| {key} | {manifest['provenance'][key]} |")
+    lines += ["", "## Labels", "", "| label | count |", "| --- | ---: |"]
+    for label, count in manifest["label_counts"].items():
+        lines.append(f"| {label} | {count} |")
+    lines += ["", "## Splits", "", "| split | ratio | count | ids |", "| --- | ---: | ---: | --- |"]
+    for name in ("train", "validation", "test"):
+        ids = ", ".join(manifest["splits"][name]) or "-"
+        lines.append(f"| {name} | {manifest['ratios'][name]} | {manifest['split_counts'][name]} | {ids} |")
+    lines += ["", "Assumptions: JSONL rows are independent records with unique `id` and non-empty `label` fields.", "Limitations: splits are deterministic but not stratified; this report does not judge label quality or bias.", ""]
+    return "\n".join(lines)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Create a deterministic split manifest for an evaluation JSONL file.")
     p.add_argument("jsonl", help="JSONL records with unique id and non-empty label fields")
@@ -102,6 +129,7 @@ def main(argv=None):
     p.add_argument("--train", type=float, default=0.8, help="train ratio, default 0.8")
     p.add_argument("--validation", type=float, default=0.1, help="validation ratio, default 0.1")
     p.add_argument("--out", help="write manifest JSON here instead of stdout")
+    p.add_argument("--markdown-out", help="also write a deterministic Markdown report here")
     args = p.parse_args(argv)
     try:
         manifest = build_manifest(args.jsonl, args.seed, args.train, args.validation)
@@ -113,6 +141,8 @@ def main(argv=None):
         Path(args.out).write_text(text, encoding="utf-8")
     else:
         print(text, end="")
+    if args.markdown_out:
+        Path(args.markdown_out).write_text(markdown_report(manifest), encoding="utf-8")
     return 0
 
 
