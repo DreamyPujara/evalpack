@@ -95,6 +95,11 @@ def build_manifest(path, seed, train, valid):
     }
 
 
+def md_cell(value):
+    """Escape text for a Markdown table cell without changing manifest data."""
+    return str(value).replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ")
+
+
 def markdown_report(manifest):
     lines = [
         "# evalpack split report",
@@ -113,10 +118,10 @@ def markdown_report(manifest):
         lines.append(f"| {key} | {manifest['provenance'][key]} |")
     lines += ["", "## Labels", "", "| label | count |", "| --- | ---: |"]
     for label, count in manifest["label_counts"].items():
-        lines.append(f"| {label} | {count} |")
+        lines.append(f"| {md_cell(label)} | {count} |")
     lines += ["", "## Splits", "", "| split | ratio | count | ids |", "| --- | ---: | ---: | --- |"]
     for name in ("train", "validation", "test"):
-        ids = ", ".join(manifest["splits"][name]) or "-"
+        ids = ", ".join(md_cell(rid) for rid in manifest["splits"][name]) or "-"
         lines.append(f"| {name} | {manifest['ratios'][name]} | {manifest['split_counts'][name]} | {ids} |")
     lines += ["", "Assumptions: JSONL rows are independent records with unique `id` and non-empty `label` fields.", "Limitations: splits are deterministic but not stratified; this report does not judge label quality or bias.", ""]
     return "\n".join(lines)
